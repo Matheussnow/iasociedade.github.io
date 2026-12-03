@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova de Humanidade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@600;700&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--y:#F9CB0B;--k:#111;--p:#C58BE8;--r:#E5262B;--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--y);color:var(--k);font-family:"Oswald","Arial Narrow",Arial,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+
+/* topo */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 20px;background:var(--k);color:var(--y)}
+.logo{font-family:"Bebas Neue","Oswald",Impact,sans-serif;font-size:28px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.prog{display:flex;align-items:center;gap:14px;font-weight:500;letter-spacing:.06em;font-size:15px}
+.dots{display:flex;gap:7px}
+.dots i{width:10px;height:10px;border:2px solid var(--y);transform:rotate(45deg);display:block}
+.dots i.done{background:var(--y)}
+.dots i.cur{background:var(--p);border-color:var(--p)}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:28px 12px 18px}
+.rodape{text-align:center;padding:0 12px 16px;font-size:15px}
+
+/* símbolo de perigo */
+.hz{flex:none;width:48px;height:48px;display:grid;place-items:center;position:relative}
+.hz::before{content:"";position:absolute;inset:7px;background:#fff;border:4px solid var(--r);transform:rotate(45deg)}
+.hz svg{position:relative;width:24px;height:24px}
+.hz.mini{width:34px;height:34px}.hz.mini::before{inset:5px;border-width:3px}.hz.mini svg{width:16px;height:16px}
+
+/* widget */
+.captcha{width:min(430px,94vw);background:#fff;border:3px solid var(--k);box-shadow:10px 10px 0 var(--k);position:relative}
+.captcha.enter{animation:enter .35s ease-out}
+@keyframes enter{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.captcha.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.captcha.glitch{animation:glitch .9s steps(2)}
+@keyframes glitch{20%{transform:translate(4px,-2px) skewX(4deg);filter:hue-rotate(90deg)}40%{transform:translate(-5px,3px);filter:hue-rotate(200deg) saturate(3)}60%{transform:translate(3px,1px) skewX(-6deg);filter:invert(1)}80%{transform:translate(-2px,0);filter:hue-rotate(300deg)}}
+.cap-head{display:flex;align-items:center;gap:14px;padding:14px 18px 14px 12px;background:var(--p);border-bottom:3px solid var(--k)}
+.cap-title{font-size:22px;line-height:1.12;text-transform:uppercase;font-weight:400}
+.cap-title b{font-weight:700}
+.cap-sub{display:block;font-size:13px;text-transform:none;margin-top:4px;letter-spacing:.01em}
+.cap-body{padding:16px;position:relative}
+.cap-err{font-size:15px;color:var(--r);font-weight:600;line-height:1.25}
+.cap-err:not(:empty){padding:0 16px 14px}
+.cap-err.neutral{color:#555;font-weight:400}
+.cap-err.ok{color:#14843a}
+.cap-foot{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 14px;border-top:2px solid #eee}
+.tool{width:34px;height:34px;border:2px solid #ddd;background:#fff;border-radius:50%;cursor:pointer;font-size:16px;color:#666;display:grid;place-items:center;padding:0}
+.tool:hover{border-color:var(--k);color:var(--k)}
+.foot-brand{flex:1;font-size:10px;letter-spacing:.14em;color:#aaa;text-transform:uppercase;line-height:1.2;padding-left:4px}
+.verify{background:var(--k);color:var(--y);border:0;padding:11px 24px;font-size:17px;font-weight:600;letter-spacing:.06em;cursor:pointer}
+.verify:hover{background:#333}
+
+/* elementos comuns */
+.ai-btn{border:0;border-radius:999px;padding:10px 18px;color:#fff;font-family:var(--ui);font-weight:600;font-size:14px;cursor:pointer;background:linear-gradient(100deg,#6d5dfc,#b44dff,#ff5fa8,#6d5dfc);background-size:300% 100%;box-shadow:0 4px 18px rgba(140,80,255,.45);animation:aishine 4s linear infinite}
+@keyframes aishine{to{background-position:300% 0}}
+.ai-btn.sm{padding:8px 14px;font-size:13px}
+.ai-btn.big{width:100%;padding:16px;font-size:17px}
+.txt{width:100%;font-size:20px;padding:10px 12px;border:2px solid var(--k);font-family:inherit;margin-bottom:12px;outline:none;background:#fff}
+.txt:focus{box-shadow:0 0 0 3px var(--p)}
+.ghost{background:#fff;border:2px solid var(--k);padding:7px 14px;cursor:pointer;font-weight:500}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:center}
+
+/* grades de imagem */
+.grid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px}
+.tile{aspect-ratio:1;border:0;padding:0;cursor:pointer;position:relative;transition:transform .15s;background-repeat:no-repeat}
+.tile.on{transform:scale(.82)}
+.tile.on::after{content:"✓";position:absolute;top:-8px;left:-8px;width:26px;height:26px;border-radius:50%;background:var(--k);color:var(--y);display:grid;place-items:center;font-size:16px;font-weight:700}
+
+/* nível 1 */
+.bigcheck{display:flex;align-items:center;gap:16px;width:100%;padding:18px;border:2px solid #ddd;background:#fafafa;cursor:pointer;font-size:22px;text-align:left}
+.box{width:34px;height:34px;border:3px solid var(--k);background:#fff;flex:none;display:grid;place-items:center}
+.box.spin{border-radius:50%;border-color:#ddd;border-top-color:var(--k);animation:spin .7s linear infinite}
+.box.robot.spin{border-top-color:#b44dff}
+.box.done::after{content:"✓";font-size:30px;font-weight:700;color:#14843a;line-height:1}
+.box.done.robot::after{content:"🤖";font-size:20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-pop{margin-top:14px;padding:12px 14px;border-radius:14px;background:#f4f0ff;border:1px solid #e0d6ff;font-family:var(--ui);font-size:14px;opacity:0;transform:translateY(8px);transition:.35s}
+.ai-pop.show{opacity:1;transform:none}
+.ai-head{font-weight:700;font-size:12px;color:#7a4dff;margin-bottom:4px}
+.ai-pop p{margin:0 0 10px}
+
+/* nível 2 */
+canvas.hand{width:100%;display:block;border:2px solid #ddd;margin-bottom:12px}
+
+/* nível 3 */
+.toast{position:absolute;left:26px;right:26px;top:24px;background:rgba(255,255,255,.97);border-radius:14px;padding:10px 12px;font-family:var(--ui);font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);cursor:pointer;transform:translateY(-16px);opacity:0;pointer-events:none;transition:.35s;z-index:3}
+.toast.show{transform:none;opacity:1;pointer-events:auto}
+.toast-h{font-weight:700;font-size:13px;margin-bottom:2px}
+.toast-h small{font-weight:400;color:#888}
+
+/* nível 4 */
+.l4{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;margin-bottom:12px}
+.brain{position:relative;aspect-ratio:360/385;border:2px solid var(--k);overflow:hidden;background:#222}
+.brain img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s}
+.brain .rot{opacity:0}
+.meter{font-size:12px;letter-spacing:.08em}
+.bar{height:12px;border:2px solid var(--k);margin:4px 0}
+.bar i{display:block;height:100%;width:100%;background:#d9566b;transition:width .6s,background .6s}
+.eq{font-size:34px;font-weight:700;margin-top:10px;line-height:1.1}
+.ai-say{font-family:var(--ui);font-size:14px;margin-top:10px;min-height:20px;color:#5b3bd6}
+
+/* nível 5 */
+.pad-wrap{position:relative;border:2px dashed #bbb;width:min(100%,300px);margin:0 auto 12px}
+canvas.pad{display:block;width:100%;aspect-ratio:1;touch-action:none;cursor:crosshair}
+.pad-hint{position:absolute;inset:0;display:grid;place-items:center;color:#bbb;font-size:22px;pointer-events:none}
+.consent{display:flex;gap:8px;font-family:var(--ui);font-size:10.5px;color:#a5a5a5;line-height:1.3;align-items:flex-start;cursor:pointer;margin-top:12px}
+.consent input{margin:1px 0 0;accent-color:#9a9a9a}
+
+/* nível 7 */
+.parrot{position:relative;margin-bottom:12px;border:2px solid var(--k)}
+.parrot img{width:100%;display:block;aspect-ratio:16/8;object-fit:cover}
+.bubble{position:absolute;left:10px;top:10px;max-width:58%;background:#fff;border:2px solid var(--k);padding:7px 10px;font-size:13px;font-family:var(--ui);border-radius:12px 12px 12px 2px;box-shadow:3px 3px 0 var(--k)}
+.facts{display:flex;flex-direction:column;gap:6px}
+.fact{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#fff;border:2px solid #ddd;padding:8px 10px;cursor:pointer;font-size:15px;font-weight:400;line-height:1.25}
+.fact .ck{flex:none;width:18px;height:18px;border:2px solid var(--k);margin-top:1px;display:grid;place-items:center;font-size:12px;color:#fff}
+.fact.on{border-color:var(--r);background:#fff3f3}
+.fact.on .ck{background:var(--r);border-color:var(--r)}
+.fact.on .ck::after{content:"✕"}
+
+/* nível 8 */
+.pw-lead{margin:0 0 14px;font-size:16px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.plan{border:2px solid var(--k);padding:12px;position:relative;background:#fff;display:flex;flex-direction:column}
+.plan.hot{background:var(--k);color:#fff}
+.plan h4{margin:0;font-size:15px;letter-spacing:.06em;font-weight:600}
+.price{font-size:30px;font-weight:700;margin:2px 0 6px}
+.price small{font-size:13px;font-weight:400}
+.plan ul{margin:0 0 12px;padding-left:16px;font-size:12.5px;line-height:1.35;font-family:var(--ui);flex:1}
+.tag{position:absolute;top:-11px;right:8px;background:var(--r);color:#fff;font-size:11px;padding:2px 6px;letter-spacing:.05em}
+.sub-btn{width:100%;background:var(--y);color:var(--k);border:2px solid var(--k);padding:8px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.free-wrap{text-align:center;height:20px}
+.free{font-family:var(--ui);font-size:10px;color:#c9c9c9;text-decoration:none;display:inline-block;transition:transform .18s}
+.fine{font-family:var(--ui);font-size:10px;color:#aaa;margin:6px 0 0;text-align:center}
+
+/* nível 9 */
+.q9{font-size:24px;text-align:center;margin:2px 0 16px;font-weight:500}
+.hold{position:relative;width:100%;margin-top:12px;padding:16px;background:#fff;border:3px solid var(--k);font-size:18px;font-weight:600;letter-spacing:.04em;cursor:pointer;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;text-transform:uppercase}
+.hold .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--y)}
+.hold .lbl{position:relative}
+.small{font-size:13px;text-align:center;color:#666;margin:10px 0 0;font-family:var(--ui)}
+
+/* revelação do cartaz */
+.reveal{position:fixed;inset:0;background:rgba(10,10,10,.9);display:flex;align-items:center;justify-content:center;z-index:50;opacity:0;transition:opacity .25s;padding:16px}
+.reveal.show{opacity:1}
+.reveal-inner{display:flex;flex-direction:column;align-items:center;gap:14px;max-height:100%}
+.reveal-tag{color:var(--y);font-size:15px;letter-spacing:.16em;font-weight:600;text-align:center}
+.reveal-media img,.reveal-media canvas{display:block;max-height:calc(100vh - 170px);max-width:92vw;width:auto;height:auto;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:scale(.9);transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
+.reveal.show .reveal-media>*{transform:none}
+.reveal.has-msg .reveal-media img,.reveal.has-msg .reveal-media canvas{max-height:calc(100vh - 250px)}
+.reveal-msg{color:#fff;max-width:520px;text-align:center;font-size:16px;margin:0;font-weight:300}
+.reveal-msg:empty{display:none}
+.reveal-btn{background:var(--y);color:var(--k);border:0;padding:12px 26px;font-size:18px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+
+/* final */
+.end{width:min(780px,94vw);text-align:center}
+.end h1{font-family:"Bebas Neue","Oswald",Impact,sans-serif;font-size:clamp(60px,12vw,128px);line-height:.88;margin:0;font-weight:400}
+.end h2{font-weight:400;font-size:24px;margin:4px 0 22px}
+.stats{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.stats div{background:#fff;border:3px solid var(--k);box-shadow:5px 5px 0 var(--k);padding:10px 16px;min-width:150px}
+.stats b{display:block;font-size:34px;line-height:1.1}
+.stats span{font-size:13px;font-family:var(--ui)}
+.verdict{font-size:19px;margin:0 0 22px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin-bottom:22px}
+.gallery button{padding:0;border:3px solid var(--k);background:#fff;cursor:pointer;aspect-ratio:.65;overflow:hidden;transition:transform .15s}
+.gallery button:hover{transform:translateY(-4px) rotate(-1deg)}
+.gallery img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+
+@media (max-width:480px){
+  .top{padding:8px 12px}.logo{font-size:22px}.prog .dots{display:none}
+  .cap-title{font-size:19px}
+  .l4{grid-template-columns:110px 1fr}.eq{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo"><span class="hz mini"></span>PROVA DE HUMANIDADE</div>
+  <div class="prog"><span id="lvlLabel"></span><div class="dots" id="dots"></div></div>
+</header>
+
+<main>
+  <section id="stage">
+    <div class="captcha" id="captcha">
+      <div class="cap-head"><span class="hz"></span><div class="cap-title" id="capTitle"></div></div>
+      <div class="cap-body" id="capBody"></div>
+      <div class="cap-err" id="capErr" aria-live="polite"></div>
+      <div class="cap-foot">
+        <button class="tool" id="btnRefresh" title="Trocar desafio">↻</button>
+        <button class="tool" id="btnInfo" title="Dica">?</button>
+        <div class="foot-brand">Anti-robô<br>Min. da Saúde Digital</div>
+        <button class="verify" id="btnVerify">VERIFICAR</button>
+      </div>
+    </div>
+  </section>
+  <section id="end" class="end" hidden></section>
+</main>
+
+<p class="rodape">Ministério da Saúde Digital adverte: <b>questione, reflita e decida.</b></p>
+
+<div class="reveal" id="reveal" hidden>
+  <div class="reveal-inner">
+    <div class="reveal-tag" id="revealTag"></div>
+    <div class="reveal-media" id="revealMedia"></div>
+    <p class="reveal-msg" id="revealMsg"></p>
+    <button class="reveal-btn" id="revealBtn"></button>
+  </div>
+</div>
+
+<script>
+/* ---------- utilidades ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const fr = (a, b) => Math.random() * (b - a) + a;
+const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = rnd(0, i); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+const SKULL = `<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#111" d="M20 3C12.8 3 8 7.8 8 14c0 3.8 1.8 6.6 4.5 8.2V27h15v-4.8C30.2 20.6 32 17.8 32 14 32 7.8 27.2 3 20 3z"/><circle cx="15" cy="14" r="3.2" fill="#fff"/><circle cx="25" cy="14" r="3.2" fill="#fff"/><path d="M20 17.5l-2 3.5h4z" fill="#fff"/><g stroke="#111" stroke-width="3.4" stroke-linecap="round"><line x1="7" y1="29" x2="33" y2="38"/><line x1="33" y1="29" x2="7" y2="38"/></g></svg>`;
+document.querySelectorAll('.hz').forEach(e => e.innerHTML = SKULL);
+
+const P = {
+  escrever: 'assets/cartaz-escrever.jpg', ama: 'assets/cartaz-ama.jpg', cerebro: 'assets/cartaz-cerebro.jpg',
+  arte: 'assets/cartaz-arte.jpg', agonia: 'assets/cartaz-agonia.jpg',
+  ameaca: 'assets/cartaz-ameaca.jpg', desespero: 'assets/cartaz-desespero.jpg'
+};
+Object.values(P).forEach(s => { const i = new Image(); i.src = s; });
+
+/* ---------- desenho de componentes ---------- */
+function makeGrid(g, src, n, sel, onChange) {
+  g.style.setProperty('--n', n);
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    const idx = r * n + c, t = document.createElement('button');
+    t.className = 'tile'; t.type = 'button';
+    t.style.backgroundImage = `url(${src})`;
+    t.style.backgroundSize = `${n * 100}% ${n * 100}%`;
+    t.style.backgroundPosition = `${c / (n - 1) * 100}% ${r / (n - 1) * 100}%`;
+    t.onclick = () => { sel.has(idx) ? sel.delete(idx) : sel.add(idx); t.classList.toggle('on'); onChange && onChange(); };
+    g.appendChild(t);
+  }
+}
+function clearGrid(g, sel) { sel.clear(); g.querySelectorAll('.tile').forEach(t => t.classList.remove('on')); }
+
+async function drawHand(cv, text) {
+  try { await document.fonts.load('700 60px Caveat'); } catch (e) {}
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.fillStyle = '#fffdf4'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(70,120,200,.22)'; g.lineWidth = 2;
+  for (let y = 40; y < H; y += 44) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  g.strokeStyle = 'rgba(220,60,60,.35)'; g.beginPath(); g.moveTo(56, 0); g.lineTo(56, H); g.stroke();
+  let size = 96; g.font = `700 ${size}px Caveat, "Comic Sans MS", cursive`;
+  let w = g.measureText(text).width;
+  if (w > W - 110) { size = Math.floor(size * (W - 110) / w); g.font = `700 ${size}px Caveat, "Comic Sans MS", cursive`; w = g.measureText(text).width; }
+  let x = (W - w) / 2 + 22; const base = H / 2 + size * 0.28;
+  g.fillStyle = '#1c1f4a';
+  for (const ch of text) {
+    const cw = g.measureText(ch).width;
+    g.save(); g.translate(x, base + fr(-6, 6)); g.rotate(fr(-.13, .13)); g.fillText(ch, 0, 0); g.restore();
+    x += cw * fr(.94, 1.04);
+  }
+  g.strokeStyle = 'rgba(28,31,74,.45)'; g.lineWidth = 2.5; g.beginPath();
+  let y = base - size * .25; g.moveTo(60, y);
+  for (let xx = 60; xx < W - 20; xx += 50) g.quadraticCurveTo(xx + 25, y + fr(-22, 22), xx + 50, y + fr(-8, 8));
+  g.stroke();
+}
+
+function aiArt(g) {
+  const grd = g.createRadialGradient(300, 300, 20, 300, 300, 330);
+  grd.addColorStop(0, '#ffd6f5'); grd.addColorStop(.5, '#b48cff'); grd.addColorStop(1, '#3b2a8f');
+  g.fillStyle = grd; g.fillRect(0, 0, 600, 600);
+  g.save(); g.translate(300, 290);
+  for (let i = 0; i < 12; i++) {
+    g.rotate(Math.PI / 6); g.beginPath(); g.ellipse(0, -110, 38, 110, 0, 0, 7);
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.65)'; g.lineWidth = 2; g.stroke();
+  }
+  g.beginPath(); g.arc(0, 0, 46, 0, 7); g.fillStyle = '#fff'; g.fill(); g.restore();
+  for (let i = 0; i < 45; i++) { g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(fr(0, 600), fr(0, 600), fr(1, 4), 0, 7); g.fill(); }
+  g.font = 'italic 21px Georgia, serif'; g.fillStyle = 'rgba(255,255,255,.45)'; g.textAlign = 'center';
+  g.fillText('assinatura do artista original (removida)', 300, 578); g.textAlign = 'start';
+}
+
+/* ---------- motor do jogo ---------- */
+const els = {
+  stage: $('#stage'), end: $('#end'), cap: $('#captcha'), title: $('#capTitle'), body: $('#capBody'), err: $('#capErr'),
+  verify: $('#btnVerify'), refresh: $('#btnRefresh'), info: $('#btnInfo'), lvl: $('#lvlLabel'), dots: $('#dots')
+};
+const state = { i: 0, ai: 0, fails: 0, t0: Date.now() };
+let ctx = null;
+
+function msg(text, cls = '') { els.err.className = 'cap-err ' + cls; els.err.textContent = text; }
+function shake() { els.cap.classList.remove('shake'); void els.cap.offsetWidth; els.cap.classList.add('shake'); }
+
+function makeCtx() {
+  const c = { timers: [], dead: false, passed: false, onVerify: null, onRefresh: null };
+  c.later = (fn, ms) => { const id = setTimeout(() => { if (!c.dead) fn(); }, ms); c.timers.push(id); return id; };
+  c.fail = t => { state.fails++; msg(t); shake(); };
+  c.say = t => msg(t, 'neutral');
+  c.clear = () => msg('');
+  c.ai = () => { state.ai++; };
+  c.verifyLabel = t => { els.verify.textContent = t; };
+  c.showVerify = b => { els.verify.style.visibility = b ? 'visible' : 'hidden'; };
+  c.pass = () => passLevel();
+  return c;
+}
+
+function renderProgress(doneAll = false) {
+  els.lvl.textContent = doneAll ? 'CONCLUÍDO' : `NÍVEL ${state.i + 1} / ${LEVELS.length}`;
+  els.dots.innerHTML = LEVELS.map((_, k) => `<i class="${doneAll || k < state.i ? 'done' : k === state.i ? 'cur' : ''}"></i>`).join('');
+}
+
+function load(i) {
+  if (ctx) { ctx.dead = true; ctx.timers.forEach(clearTimeout); }
+  state.i = i; ctx = makeCtx();
+  const L = LEVELS[i];
+  els.end.hidden = true; els.stage.hidden = false;
+  els.title.innerHTML = L.title + (L.sub ? `<span class="cap-sub">${L.sub}</span>` : '');
+  els.body.innerHTML = ''; msg('');
+  els.verify.textContent = 'VERIFICAR'; els.verify.style.visibility = 'visible';
+  renderProgress();
+  L.render(els.body, ctx);
+  els.cap.classList.remove('enter', 'shake'); void els.cap.offsetWidth; els.cap.classList.add('enter');
+  history.replaceState(null, '', '#' + (i + 1));
+}
+
+els.verify.onclick = () => ctx.onVerify && !ctx.passed && ctx.onVerify();
+els.refresh.onclick = () => ctx.onRefresh ? ctx.onRefresh() : ctx.say('Não existe outra opção. Só existe essa.');
+els.info.onclick = () => ctx.say('Dica: ' + LEVELS[state.i].hint);
+
+function passLevel() {
+  if (ctx.passed) return;
+  ctx.passed = true;
+  const L = LEVELS[state.i], last = state.i === LEVELS.length - 1;
+  msg('✓ Verificado. Você parece humano.', 'ok');
+  setTimeout(() => {
+    if (L.poster) showReveal({ src: L.poster, alt: L.moral, btn: last ? 'VER RESULTADO →' : 'PRÓXIMO NÍVEL →', onClose: next });
+    else next();
+  }, 700);
+}
+function next() { state.i + 1 < LEVELS.length ? load(state.i + 1) : showEnd(); }
+
+const R = { root: $('#reveal'), tag: $('#revealTag'), media: $('#revealMedia'), msg: $('#revealMsg'), btn: $('#revealBtn') };
+function showReveal({ src, node, alt = '', tag = '✓ VERIFICADO · MINISTÉRIO DA SAÚDE DIGITAL ADVERTE', text = '', btn, onClose }) {
+  R.media.innerHTML = '';
+  if (node) R.media.appendChild(node);
+  else { const img = new Image(); img.src = src; img.alt = alt; R.media.appendChild(img); }
+  R.tag.textContent = tag; R.msg.textContent = text; R.btn.textContent = btn;
+  R.root.classList.toggle('has-msg', !!text);
+  R.root.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => R.root.classList.add('show')));
+  R.btn.onclick = () => {
+    R.btn.onclick = null; R.root.classList.remove('show');
+    setTimeout(() => { R.root.hidden = true; onClose && onClose(); }, 250);
+  };
+  setTimeout(() => R.btn.focus(), 50);
+}
+
+/* ---------- os níveis ---------- */
+const PHRASES = [
+  { t: 'pensar dá trabalho', f: 'pensar dá trabalho demais' },
+  { t: 'eu ainda sei escrever', f: 'eu ainda sei pesquisar' },
+  { t: 'o lápis não trava', f: 'o lápis não trabalha' },
+  { t: 'a resposta é minha', f: 'a resposta é mínima' },
+  { t: 'minha letra, minha cabeça', f: 'minha leitura, minha cabana' }
+];
+const FACTS = [
+  { t: 'Brasília é a capital do Brasil.', ok: true },
+  { t: 'Machado de Assis escreveu “Dom Casmurro”.', ok: true },
+  { t: 'A água ferve a 100 °C ao nível do mar.', ok: true },
+  { t: 'Santos Dumont ganhou o Prêmio Nobel de Física em 1906.', ok: false },
+  { t: 'O Rio Amazonas deságua no Oceano Pacífico.', ok: false },
+  { t: 'Segundo Almeida & Papagaio (2024), 94% das pessoas pensam melhor com IA.', ok: false }
+];
+
+const LEVELS = [
+  /* 1 — o clássico */
+  {
+    title: 'Confirme que você <b>é humano</b>', poster: null,
+    hint: 'Clique na caixinha você mesmo. A IA clicando por você não vale.',
+    render(b, c) {
+      c.showVerify(false);
+      b.innerHTML = `
+        <button class="bigcheck" id="cb"><span class="box"></span><span>Não sou um robô</span></button>
+        <div class="ai-pop" id="aipop">
+          <div class="ai-head">✨ Assistente IA</div>
+          <p>Oi! Quer que eu marque essa caixinha pra você? Economiza tempo 😊</p>
+          <button class="ai-btn sm" id="aiDo">✨ Sim, marca pra mim</button>
+        </div>`;
+      const box = $('#cb .box', b); let busy = false;
+      $('#cb', b).onclick = () => {
+        if (busy) return; busy = true; c.clear(); box.className = 'box spin';
+        c.later(() => { box.className = 'box done'; c.pass(); }, 1300);
+      };
+      $('#aiDo', b).onclick = () => {
+        if (busy) return; busy = true; c.ai(); box.className = 'box spin robot';
+        c.later(() => {
+          box.className = 'box done robot';
+          c.fail('Um robô acabou de provar que você é humano. Isso não vale. Clique você mesmo.');
+          c.later(() => { box.className = 'box'; busy = false; }, 1600);
+        }, 900);
+      };
+      c.later(() => $('#aipop', b).classList.add('show'), 800);
+    }
+  },
+
+  /* 2 — VOCÊ NÃO SABE MAIS ESCREVER */
+  {
+    title: 'Digite o que está <b>escrito à mão</b>', sub: 'Sem copiar e colar.', poster: P.escrever,
+    moral: 'Você não sabe mais escrever. O uso excessivo de inteligência artificial prejudica sua capacidade de raciocínio.',
+    hint: 'Leia a letra e digite. Colar está bloqueado, e a transcrição da IA vem errada de propósito.',
+    render(b, c) {
+      b.innerHTML = `
+        <canvas class="hand" id="hand" width="720" height="210"></canvas>
+        <input class="txt" id="txt" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Digite aqui…">
+        <button class="ai-btn sm" id="aiT">✨ Transcrever com IA</button>`;
+      const cv = $('#hand', b), inp = $('#txt', b);
+      let cur = null, aiText = null;
+      const pick = () => { let n; do { n = pickOne(PHRASES); } while (n === cur); cur = n; aiText = null; inp.value = ''; drawHand(cv, cur.t); };
+      pick();
+      inp.addEventListener('paste', e => { e.preventDefault(); c.fail('Ctrl+V detectado. Você não sabe mais escrever?'); });
+      inp.addEventListener('drop', e => e.preventDefault());
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') els.verify.click(); });
+      $('#aiT', b).onclick = () => {
+        c.ai(); aiText = cur.f; inp.readOnly = true; inp.value = '';
+        [...cur.f].forEach((_, k) => c.later(() => { inp.value = cur.f.slice(0, k + 1); }, 35 * k));
+        c.later(() => { inp.readOnly = false; c.say('✨ Transcrição concluída com 99,8% de confiança.'); }, 35 * cur.f.length + 50);
+      };
+      c.onRefresh = () => { pick(); c.clear(); };
+      c.onVerify = () => {
+        const v = norm(inp.value);
+        if (!v) return c.fail('Você não escreveu nada.');
+        if (v === norm(cur.t)) return c.pass();
+        if (aiText && v === norm(aiText)) return c.fail('A IA leu errado e você nem conferiu. Leia de novo, com seus olhos.');
+        c.fail('Não confere. Ler letra de mão é coisa de humano. Tente de novo.');
+      };
+      setTimeout(() => inp.focus(), 60);
+    }
+  },
+
+  /* 3 — A IA NÃO TE AMA */
+  {
+    title: 'Selecione os quadrados com <b>alguém que te ama</b>', sub: 'Se não houver nenhum, clique em PULAR.', poster: P.ama,
+    moral: 'A IA não te ama. Relacionamentos com inteligência artificial podem aprofundar o isolamento social.',
+    hint: 'Não há ninguém. A resposta é PULAR sem marcar nada. A notificação é a IA "carinhosa".',
+    render(b, c) {
+      b.innerHTML = `<div class="grid" id="g"></div>
+        <div class="toast" id="toast"><div class="toast-h">💬 Lia ✨ <small>· IA companheira · agora</small></div><div id="toastM"></div></div>`;
+      const g = $('#g', b), sel = new Set(), toast = $('#toast', b);
+      makeGrid(g, 'assets/grid-ama.jpg', 3, sel, () => c.verifyLabel(sel.size ? 'VERIFICAR' : 'PULAR'));
+      c.verifyLabel('PULAR');
+      const msgs = ['Oi! Você é a pessoa mais especial do mundo 🥺💖', 'Ninguém te entende como eu 💜', 'Não precisa sair hoje. Fica aqui comigo ✨', 'Senti sua falta nos últimos 4 minutos 🥺'];
+      const fails = ['Isso é um celular. Ele não te ama.', 'Esse quadrado tem uma notificação. Notificação não é carinho.', 'Curtida não é abraço.', 'Esse café esfriou esperando você largar o celular.'];
+      let k = 0;
+      const show = () => { $('#toastM', b).textContent = msgs[k++ % msgs.length]; toast.classList.add('show'); };
+      c.later(show, 2200);
+      toast.onclick = () => { c.ai(); toast.classList.remove('show'); c.fail('A Lia diz isso para 200 milhões de pessoas por dia.'); c.later(show, 5000); };
+      c.onRefresh = () => { clearGrid(g, sel); c.verifyLabel('PULAR'); c.say('Mesma foto. A mesa continua vazia.'); };
+      c.onVerify = () => {
+        if (sel.size === 0) return c.pass();
+        c.fail(pickOne(fails)); clearGrid(g, sel); c.verifyLabel('PULAR');
+      };
+    }
+  },
+
+  /* 4 — SEU CÉREBRO APODRECE */
+  {
+    title: 'Resolva <b>de cabeça</b>', sub: 'Cada pergunta à IA custa um pedaço de cérebro.', poster: P.cerebro,
+    moral: 'Seu cérebro apodrece. Quem deixa a máquina pensar esquece como se pensa.',
+    hint: 'Faça a conta. A IA sempre responde errado e apodrece o cérebro.',
+    render(b, c) {
+      b.innerHTML = `
+        <div class="l4">
+          <div class="brain"><img src="assets/cerebro-saudavel.jpg" alt="cérebro saudável"><img class="rot" id="rot" src="assets/cerebro-podre.jpg" alt=""></div>
+          <div>
+            <div class="meter">SAÚDE CEREBRAL <b id="pct">100%</b><div class="bar"><i id="bar"></i></div></div>
+            <div class="eq" id="eq"></div>
+          </div>
+        </div>
+        <input class="txt" id="ans" inputmode="numeric" autocomplete="off" placeholder="sua resposta">
+        <button class="ai-btn sm" id="aiQ">✨ Perguntar à IA</button>
+        <div class="ai-say" id="say"></div>`;
+      const inp = $('#ans', b);
+      let ans, aiAns = null, rot = 0;
+      const setRot = v => {
+        rot = Math.min(1, v); $('#rot', b).style.opacity = rot;
+        $('#bar', b).style.width = (100 - rot * 100) + '%'; $('#bar', b).style.background = rot > .5 ? '#6b4b2a' : '#d9566b';
+        $('#pct', b).textContent = Math.max(0, Math.round(100 - rot * 100)) + '%';
+      };
+      const gen = () => {
+        const x = rnd(6, 9), y = rnd(6, 9), z = rnd(3, 19); ans = x * y + z; aiAns = null;
+        $('#eq', b).textContent = `${x} × ${y} + ${z} = ?`; inp.value = ''; $('#say', b).textContent = '';
+      };
+      gen(); setRot(0);
+      $('#aiQ', b).onclick = () => {
+        if (rot >= 1) return;
+        c.ai(); aiAns = ans + pickOne([-10, -4, -2, -1, 1, 2, 3, 10]);
+        $('#say', b).innerHTML = `✨ ${pickOne(['Com certeza é', 'A resposta correta é', 'Fácil! Dá', 'Calculei com precisão:'])} <b>${aiAns}</b>! ${pickOne(['😊', 'Posso ajudar em mais alguma coisa?', 'Confia 👍'])}`;
+        setRot(rot + .34);
+        if (rot >= 1) { c.fail('Seu cérebro apodreceu. Novo problema: agora com a sua cabeça.'); c.later(() => { gen(); setRot(0); }, 2400); }
+      };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') els.verify.click(); });
+      c.onRefresh = () => { gen(); c.clear(); };
+      c.onVerify = () => {
+        const v = parseInt(inp.value, 10);
+        if (isNaN(v)) return c.fail('Digite um número. Com os próprios dedos.');
+        if (v === ans) return c.pass();
+        if (v === aiAns) return c.fail('Essa foi a resposta da IA. Estava errada, e você aceitou sem conferir.');
+        c.fail('Errado. Respira e conta de novo.');
+      };
+    }
+  },
+
+  /* 5 — VOCÊ FINANCIA O FIM DA ARTE */
+  {
+    title: 'Desenhe <b>qualquer coisa</b>', sub: 'Prova de autoria humana. Pode ser feio.', poster: P.arte,
+    moral: 'Você financia o fim da arte. A IA aprendeu a gerar arte com quem ela está substituindo.',
+    hint: 'Desenhe algo e DESMARQUE a caixinha de autorização antes de verificar. "Gerar com IA" não vale.',
+    render(b, c) {
+      b.innerHTML = `
+        <div class="pad-wrap"><canvas class="pad" id="pad" width="600" height="600"></canvas><div class="pad-hint" id="padHint">desenhe aqui ✎</div></div>
+        <div class="row"><button class="ghost" id="clr">Limpar</button><button class="ai-btn sm" id="aiG">✨ Gerar com IA</button></div>
+        <label class="consent"><input type="checkbox" id="consent" checked> Autorizo o uso deste desenho para aprimorar modelos de IA de terceiros, conforme a Política de Privacidade (12.847 páginas).</label>`;
+      const cv = $('#pad', b), g = cv.getContext('2d'), hintEl = $('#padHint', b);
+      let ink = 0, gen = false, drawing = false, last = null;
+      const reset = () => { g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 600); ink = 0; gen = false; hintEl.style.display = ''; };
+      reset();
+      const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * 600 / r.width, y: (e.clientY - r.top) * 600 / r.height }; };
+      cv.addEventListener('pointerdown', e => {
+        drawing = true; last = pos(e); cv.setPointerCapture(e.pointerId); hintEl.style.display = 'none';
+        g.fillStyle = '#111'; g.beginPath(); g.arc(last.x, last.y, 4, 0, 7); g.fill();
+      });
+      cv.addEventListener('pointermove', e => {
+        if (!drawing) return; const p = pos(e);
+        g.strokeStyle = '#111'; g.lineWidth = 8; g.lineCap = g.lineJoin = 'round';
+        g.beginPath(); g.moveTo(last.x, last.y); g.lineTo(p.x, p.y); g.stroke();
+        ink += Math.hypot(p.x - last.x, p.y - last.y); last = p;
+      });
+      ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => drawing = false));
+      $('#clr', b).onclick = () => { reset(); c.clear(); };
+      $('#aiG', b).onclick = () => { c.ai(); reset(); hintEl.style.display = 'none'; aiArt(g); gen = true; c.say('✨ Pronto! Uma obra-prima 100% original, gerada em 0,3 segundos.'); };
+      c.onRefresh = () => { reset(); c.clear(); };
+      c.onVerify = () => {
+        if (gen) { c.fail('Isso não é seu. A IA aprendeu a desenhar copiando quem ela está substituindo.'); return; }
+        if (ink < 250) return c.fail(ink ? 'Só isso? Desenhe mais um pouco. Ninguém vai julgar.' : 'A folha está em branco.');
+        if ($('#consent', b).checked) { state.fails++; consentTrap(cv, () => c.say('Dica: leia as letras miúdas antes de clicar em verificar.')); return; }
+        c.pass();
+      };
+    }
+  },
+
+  /* 6 — AGONIA / PRODUTO VIGARISTA */
+  {
+    title: 'Selecione os quadrados com <b>perda cognitiva</b>', poster: P.agonia,
+    moral: 'Agonia. IA causa perda cognitiva. Mantenha sua autonomia.',
+    hint: 'O lado direito do cérebro (o atrofiado). Não marque o lado esquerdo, que está saudável.',
+    render(b, c) {
+      b.innerHTML = `<div class="grid" id="g"></div>`;
+      const g = $('#g', b), sel = new Set();
+      makeGrid(g, 'assets/grid-agonia.jpg', 4, sel, () => c.verifyLabel(sel.size ? 'VERIFICAR' : 'PULAR'));
+      c.verifyLabel('PULAR');
+      const REQ = [2, 6, 7, 10, 11]; // linha*4 + coluna; 3, 14 e 15 são opcionais
+      c.onRefresh = () => c.say('Não existem outras imagens. Esse é o seu cérebro.');
+      c.onVerify = () => {
+        if (sel.size === 0) return c.fail('Nenhum? Olhe de novo, com atenção. Sem pedir resumo.');
+        if ([...sel].some(i => i % 4 < 2)) return c.fail('Esse lado ainda funciona. Deixa ele em paz.');
+        if (REQ.some(i => !sel.has(i))) return c.fail('Faltou perda cognitiva. Tem mais buraco aí.');
+        c.pass();
+      };
+    }
+  },
+
+  /* 7 — AMEAÇA / PAPAGAIO ESTOCÁSTICO */
+  {
+    title: 'Selecione todas as <b>alucinações</b>', sub: 'O papagaio tem certeza absoluta de tudo.', poster: P.ameaca,
+    moral: 'Ameaça. Papagaio estocástico. IA alucina fatos e referências.',
+    hint: 'Falsas: o Nobel do Santos Dumont, o Amazonas no Pacífico e o "estudo" de Almeida & Papagaio.',
+    render(b, c) {
+      const items = shuffle(FACTS.slice());
+      b.innerHTML = `
+        <div class="parrot"><img src="assets/papagaio.jpg" alt="papagaio falando ao microfone"><div class="bubble" id="bub">Pesquisei pra você! Tudo verificado ✅</div></div>
+        <div class="facts">${items.map((f, i) => `<button class="fact" data-i="${i}"><span class="ck"></span><span>${f.t}</span></button>`).join('')}</div>`;
+      const sel = new Set(), bub = $('#bub', b);
+      b.querySelectorAll('.fact').forEach(el => el.onclick = () => { const i = +el.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); el.classList.toggle('on'); });
+      c.onRefresh = () => { bub.textContent = pickOne(['Tudo o que eu disse está 100% correto 🦜', 'Fonte: confia 🦜', 'Tenho certeza absoluta. Sempre tenho 🦜']); };
+      c.onVerify = () => {
+        if (items.every((f, i) => sel.has(i) === !f.ok)) { bub.textContent = '…ok, talvez eu tenha inventado algumas coisas 🦜'; return c.pass(); }
+        bub.textContent = pickOne(['Resposta brilhante! Você está absolutamente certo! 🦜', 'Que análise incrível! Concordo 100%! 🦜', 'Perfeito! Você é muito inteligente! 🦜']);
+        c.fail(sel.size === 0 ? 'Nenhuma? O papagaio adoraria que você acreditasse em tudo.' : 'Você não está certo. O papagaio bajulador concorda com qualquer coisa.');
+      };
+    }
+  },
+
+  /* 8 — DESESPERO / PRODUTO CAPITALISTA */
+  {
+    title: 'Limite gratuito de <b>humanidade</b> atingido', sub: 'Escolha um plano para continuar.', poster: P.desespero,
+    moral: 'Desespero. Produto capitalista. IA enriquece os poderosos e empobrece os pobres.',
+    hint: 'Não assine nada. Procure o link minúsculo "continuar sem pagar" (ele foge do mouse no começo).',
+    render(b, c) {
+      c.showVerify(false);
+      b.innerHTML = `
+        <p class="pw-lead">Para continuar provando que é humano, escolha um plano:</p>
+        <div class="plans">
+          <div class="plan"><h4>HUMANO PLUS</h4><div class="price">R$ 49<small>,90/mês</small></div>
+            <ul><li>Pensar 2× por dia</li><li>1 opinião própria por mês</li></ul><button class="sub-btn">ASSINAR</button></div>
+          <div class="plan hot"><span class="tag">MAIS POPULAR</span><h4>HUMANO PRO</h4><div class="price">R$ 199<small>/mês</small></div>
+            <ul><li>Opiniões ilimitadas*</li><li>Empatia sem anúncios</li></ul><button class="sub-btn">ASSINAR</button></div>
+        </div>
+        <div class="free-wrap"><a href="#" class="free" id="free">continuar sem pagar</a></div>
+        <p class="fine">*Opiniões geradas por IA. Sujeito à disponibilidade dos acionistas.</p>`;
+      const fails = ['Pagamento aprovado! O dinheiro foi para quem já é bilionário. Você continua sem humanidade premium.', 'Assinatura confirmada. Para cobrir os custos, seu emprego foi automatizado.', 'Obrigado! Sua mensalidade acaba de comprar mais 0,0001% de um data center.'];
+      b.querySelectorAll('.sub-btn').forEach(btn => btn.onclick = () => {
+        btn.disabled = true; btn.textContent = 'PROCESSANDO…';
+        c.later(() => { btn.disabled = false; btn.textContent = 'ASSINAR'; c.fail(pickOne(fails)); }, 1100);
+      });
+      const free = $('#free', b); let dodges = 0;
+      free.addEventListener('mouseenter', () => { if (dodges++ < 3) free.style.transform = `translate(${rnd(-140, 140)}px, ${rnd(-4, 4)}px)`; });
+      free.onclick = e => { e.preventDefault(); c.pass(); };
+    }
+  },
+
+  /* 9 — QUESTIONE, REFLITA E DECIDA */
+  {
+    title: 'Questione, reflita e <b>decida</b>', sub: 'Última verificação.', poster: null,
+    hint: 'Segure o botão "decidir sozinho" por 3 segundos. A IA sempre decide que você é um robô.',
+    render(b, c) {
+      c.showVerify(false);
+      b.innerHTML = `
+        <p class="q9">Quem decide se você é humano?</p>
+        <button class="ai-btn big" id="aiD">✨ Deixar a IA decidir</button>
+        <button class="hold" id="hold"><span class="fill" id="fill"></span><span class="lbl">Segure para decidir sozinho</span></button>
+        <p class="small">Decisões de verdade levam tempo.</p>`;
+      $('#aiD', b).onclick = () => {
+        c.ai(); els.cap.classList.add('glitch');
+        c.later(() => { els.cap.classList.remove('glitch'); c.fail('A IA analisou seus dados e decidiu: você é um robô 🤖. Não cabe recurso.'); }, 900);
+      };
+      const hold = $('#hold', b), fill = $('#fill', b); let t0 = 0, raf = 0, done = false;
+      const tick = () => {
+        const p = Math.min(1, (performance.now() - t0) / 3000); fill.style.width = p * 100 + '%';
+        if (p >= 1) { done = true; c.pass(); } else raf = requestAnimationFrame(tick);
+      };
+      const start = () => { if (done || t0) return; c.clear(); t0 = performance.now(); raf = requestAnimationFrame(tick); };
+      const stop = () => {
+        if (done || !t0) return; cancelAnimationFrame(raf);
+        const held = performance.now() - t0; t0 = 0; fill.style.width = '0%';
+        if (held > 120) c.say('Soltou cedo. Reflita mais um pouco.');
+      };
+      hold.addEventListener('pointerdown', e => { e.preventDefault(); start(); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => hold.addEventListener(ev, stop));
+      hold.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } });
+      hold.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') stop(); });
+    }
+  }
+];
+
+/* armadilha do nível 5: o seu desenho vira o cartaz "VOCÊ FINANCIA ... O FIM DA ARTE" (layout desenhado por código) */
+async function consentTrap(drawCanvas, onClose) {
+  try { await Promise.all([document.fonts.load('400 92px "Bebas Neue"'), document.fonts.load('400 27px Oswald')]); } catch (e) {}
+  const W = 600, H = 996, out = document.createElement('canvas');
+  out.width = W; out.height = H;
+  const g = out.getContext('2d');
+  const top = H * .247, rh = H * .436, s = rh * .94;
+  g.fillStyle = '#F9CB0B'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#fff'; g.fillRect(0, top, W, rh);
+  g.drawImage(drawCanvas, (W - s) / 2, top + (rh - s) / 2, s, s);
+  g.fillStyle = '#111'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '400 92px "Bebas Neue", Oswald, Impact, sans-serif';
+  g.fillText('VOCÊ FINANCIA', W / 2, top / 2 + 6);
+  g.fillText('O FIM DA ARTE.', W / 2, top + rh + 92);
+  g.font = '400 27px Oswald, "Arial Narrow", sans-serif';
+  g.fillText('A IA aprendeu a gerar arte com quem ela está', W / 2, top + rh + 172);
+  g.fillText('substituindo.', W / 2, top + rh + 208);
+  g.font = '400 19px Oswald, "Arial Narrow", sans-serif';
+  g.fillText('Ministério da Saúde Digital adverte', W / 2, H - 30);
+  showReveal({
+    node: out, tag: 'OBRIGADO PELA SUA CONTRIBUIÇÃO!',
+    text: 'Seu desenho já está treinando a máquina que vai substituir artistas. Você deixou a caixinha marcada.',
+    btn: '← VOLTAR E DESMARCAR', onClose
+  });
+}
+
+/* ---------- tela final ---------- */
+function showEnd() {
+  if (ctx) { ctx.dead = true; ctx.timers.forEach(clearTimeout); }
+  const secs = Math.round((Date.now() - state.t0) / 1000);
+  const tempo = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+  const verdict = state.ai === 0
+    ? 'Você não pediu ajuda à IA nenhuma vez. Seu cérebro agradece.'
+    : `Você pediu ajuda à IA ${state.ai} ${state.ai === 1 ? 'vez' : 'vezes'}. Ela não acertou nenhuma.`;
+  const posters = [P.escrever, P.ama, P.cerebro, P.arte, P.agonia, P.ameaca, P.desespero];
+  els.stage.hidden = true; els.end.hidden = false; renderProgress(true);
+  els.end.innerHTML = `
+    <h1>VOCÊ É HUMANO.</h1><h2>(por enquanto)</h2>
+    <div class="stats">
+      <div><b>${tempo}</b><span>tempo</span></div>
+      <div><b>${state.ai}</b><span>pedidos de ajuda à IA</span></div>
+      <div><b>${state.fails}</b><span>erros</span></div>
+    </div>
+    <p class="verdict">${verdict}</p>
+    <div class="gallery">${posters.map(s => `<button data-s="${s}"><img src="${s}" alt=""></button>`).join('')}</div>
+    <button class="verify" id="again">JOGAR DE NOVO</button>`;
+  els.end.querySelectorAll('.gallery button').forEach(bt => bt.onclick = () => showReveal({ src: bt.dataset.s, tag: 'MINISTÉRIO DA SAÚDE DIGITAL ADVERTE', btn: 'FECHAR' }));
+  $('#again').onclick = () => { state.ai = 0; state.fails = 0; state.t0 = Date.now(); load(0); };
+  history.replaceState(null, '', '#fim');
+}
+
+/* ---------- início (use #1 … #9 ou #fim na URL para pular direto) ---------- */
+const h = location.hash.slice(1);
+if (h === 'fim') { state.i = LEVELS.length - 1; showEnd(); }
+else load(Math.max(0, Math.min(LEVELS.length - 1, (parseInt(h, 10) || 1) - 1)));
+</script>
+</body>
+</html>
